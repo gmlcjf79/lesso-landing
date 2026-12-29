@@ -95,6 +95,21 @@
   .sec.tint-apricot{background:linear-gradient(180deg,rgba(251,228,196,0),rgba(251,228,196,.8) 18%,rgba(251,228,196,.8) 82%,rgba(251,228,196,0))}
   .divider{height:1px;background:var(--line);margin:0 26px}
 
+  /* ===== 브랜드 영상 플레이어 ===== */
+  .player{position:relative;margin-top:20px;border-radius:18px;overflow:hidden;aspect-ratio:9/16;background:#1e1a18;box-shadow:0 24px 50px -28px rgba(80,40,20,.55)}
+  .player video{position:absolute;inset:0;object-fit:cover}
+  .player .big{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .3s;pointer-events:none}
+  .player.paused .big{opacity:1}
+  .player .big span{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+  .pbar{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;background:linear-gradient(180deg,transparent,rgba(20,14,10,.7));display:flex;align-items:center;gap:6px;color:#fff}
+  .pbar button{width:38px;height:38px;flex:none;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s}
+  .pbar button:hover{background:rgba(255,255,255,.3);transform:scale(1.06)}
+  .pbar button svg{width:18px;height:18px;fill:#fff}
+  .pbar .track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer;position:relative;margin:0 6px}
+  .pbar .track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#F2B565,#fff)}
+  .pbar .time{font-size:11px;font-variant-numeric:tabular-nums;opacity:.9;min-width:62px;text-align:right}
+  .sound-hint{position:absolute;top:12px;left:12px;font-size:11.5px;color:#fff;background:rgba(20,14,10,.55);padding:5px 10px;border-radius:99px;transition:opacity .4s}
+  .sound-hint.hide{opacity:0}
   /* 특징 리스트 (원형 썸네일) */
   .feat{display:grid;grid-template-columns:46px 1fr;gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
   .feat:last-child{border-bottom:0}
@@ -275,6 +290,7 @@
 <nav class="side-nav" aria-label="섹션 메뉴">
   <a class="logo" href="#top"><b>LESSO</b> mask</a>
   <a class="l" href="#about">르쏘 마스크에 대해</a>
+  <a class="l" href="#film">브랜드 영상</a>
   <a class="l" href="#fabric">원단과 기능</a>
   <a class="l" href="#how">자석 원터치 착용법</a>
   <a class="l" href="#colors">컬러</a>
@@ -354,6 +370,24 @@
     <div class="photo"><img src="img/p6.png" alt="" loading="lazy"></div>
     <div class="photo"><img src="img/p5.png" alt="" loading="lazy"></div>
   </div>
+
+  <!-- BRAND FILM -->
+  <section class="sec" id="film" data-theme="apricot" style="padding-top:20px">
+    <p class="en rv-in">Brand Film</p>
+    <h2 class="h2 rv-in d1">영상으로 먼저<br>만나 보세요.</h2>
+    <div class="player paused rv-in" id="player">
+      <video id="filmVideo" playsinline muted preload="metadata" poster="video/promo_poster.jpg"><source src="video/promo.mp4" type="video/mp4"></video>
+      <div class="big"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+      <span class="sound-hint" id="soundHint">🔇 눌러서 소리 켜기</span>
+      <div class="pbar">
+        <button id="pPlay" aria-label="재생/일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="pStop" aria-label="정지"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+        <div class="track" id="pTrack"><i id="pFill"></i></div>
+        <span class="time" id="pTime">0:00 / 0:00</span>
+        <button id="pMute" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg></button>
+      </div>
+    </div>
+  </section>
 
   <!-- FABRIC -->
   <section class="sec tint-sky" id="fabric" data-theme="sky">
@@ -481,6 +515,28 @@
 <script>
 (() => {
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+  // 브랜드 영상 플레이어
+  const fv=$('#filmVideo'), pl=$('#player'), pPlay=$('#pPlay'), pMute=$('#pMute'), hint=$('#soundHint');
+  const I={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',mute:'<path d="M4 9v6h4l5 5V4L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/>',vol:'<path d="M4 9v6h4l5 5V4L8 9H4zm11.5 3A4.5 4.5 0 0 0 13 8v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>'};
+  const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+  const sync=()=>{ pl.classList.toggle('paused',fv.paused); pPlay.querySelector('svg').innerHTML=fv.paused?I.play:I.pause;
+    pMute.querySelector('svg').innerHTML=fv.muted?I.mute:I.vol; hint.classList.toggle('hide',!fv.muted); };
+  let userPaused=false;
+  const toggle=()=>{ if(fv.paused){fv.play();userPaused=false;} else {fv.pause();userPaused=true;} };
+  pPlay.onclick=e=>{e.stopPropagation();toggle();};
+  fv.onclick=toggle; $('.big',pl).onclick=toggle;
+  $('#pStop').onclick=e=>{e.stopPropagation();fv.pause();fv.currentTime=0;userPaused=true;sync();};
+  pMute.onclick=e=>{e.stopPropagation();fv.muted=!fv.muted;if(!fv.muted&&fv.paused)fv.play();sync();};
+  hint.onclick=()=>pMute.click();
+  $('#pTrack').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();fv.currentTime=(e.clientX-r.left)/r.width*fv.duration;};
+  fv.addEventListener('timeupdate',()=>{ $('#pFill').style.width=(fv.currentTime/fv.duration*100||0)+'%'; $('#pTime').textContent=fmt(fv.currentTime)+' / '+fmt(fv.duration); });
+  fv.addEventListener('loadedmetadata',()=>$('#pTime').textContent='0:00 / '+fmt(fv.duration));
+  ['play','pause','volumechange'].forEach(ev=>fv.addEventListener(ev,sync));
+  fv.addEventListener('ended',()=>{fv.currentTime=0;fv.play();});
+  // 화면에 보이면 자동 재생, 벗어나면 일시정지
+  new IntersectionObserver(([e])=>{ if(e.isIntersecting){ if(!userPaused) fv.play().catch(()=>{}); } else if(!fv.paused) fv.pause(); },{threshold:.5}).observe(pl);
+  sync();
 
   // 섹션별 배경 테마 전환
   const tio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) document.documentElement.dataset.theme=e.target.dataset.theme; }),{rootMargin:'-45% 0px -45% 0px'});
